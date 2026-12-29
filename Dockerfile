@@ -1,9 +1,12 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
+# Use Google's Maven Central mirror to avoid rate limits on repo.maven.apache.org
+RUN mkdir -p /root/.m2 && printf '%s\n' \
+  '<settings><mirrors><mirror><id>google-maven-central</id><name>Google Maven Central mirror</name><url>https://maven-central.storage-download.googleapis.com/maven2</url><mirrorOf>central</mirrorOf></mirror></mirrors></settings>' \
+  > /root/.m2/settings.xml
 COPY pom.xml .
-RUN mvn -q dependency:go-offline
 COPY src ./src
-RUN mvn -q package -DskipTests
+RUN for i in 1 2 3; do mvn -B package -DskipTests && break || sleep 20; done; test -f target/*.jar
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
