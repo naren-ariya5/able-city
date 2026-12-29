@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Able City — Wheelchair-Friendly Routes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>♿ Able City</h1>
+    <p>Wheelchair-friendly routes that avoid steps and steep slopes.</p>
+  </header>
+
+  <section id="auth-section" class="card">
+    <h2>Login / Register</h2>
+    <input id="username" placeholder="Username" autocomplete="username">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="row">
+      <button id="login-btn">Login</button>
+      <button id="register-btn" class="secondary">Register</button>
+    </div>
+    <p id="auth-msg" class="msg"></p>
+  </section>
+
+  <section id="route-section" class="card hidden">
+    <h2>Find a route</h2>
+    <label>From <select id="from-place"></select></label>
+    <label>To <select id="to-place"></select></label>
+    <label class="check">
+      <input type="checkbox" id="wheelchair" checked>
+      Wheelchair mode (avoid steps &amp; steep slopes)
+    </label>
+    <button id="route-btn">Calculate route</button>
+    <p id="route-msg" class="msg"></p>
+    <div id="result"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
