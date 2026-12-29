@@ -13,12 +13,16 @@ async function api(path, options = {}) {
     }
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || ('Request failed: ' + res.status));
+  if (!res.ok) throw new Error(data.error || (res.status === 403 || res.status === 400 ? 'Invalid input: username min 3 characters, password min 6 characters.' : 'Request failed: ' + res.status));
   return data;
 }
 
 async function auth(endpoint) {
   $('auth-msg').textContent = '';
+  const u = $('username').value.trim(), p = $('password').value;
+  if (u.length < 3) { $('auth-msg').textContent = 'Username must be at least 3 characters.'; return; }
+  if (p.length < 6) { $('auth-msg').textContent = 'Password must be at least 6 characters.'; return; }
+  $('auth-msg').textContent = 'Please wait... (free server may take up to a minute to wake)';
   try {
     const data = await api(endpoint, {
       method: 'POST',
