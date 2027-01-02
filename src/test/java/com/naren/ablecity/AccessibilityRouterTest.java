@@ -87,4 +87,38 @@ class AccessibilityRouterTest {
         var p = places();
         assertTrue(router.findRoute(p, edges(p), 1L, 99L, true).isEmpty());
     }
+
+    @Test
+    void startEqualsGoalReturnsZeroLengthRoute() {
+        var p = places();
+        var result = router.findRoute(p, edges(p), 1L, 1L, true);
+        assertTrue(result.isPresent());
+        assertEquals(List.of("Station"),
+                result.get().path().stream().map(Place::getName).toList());
+        assertEquals(0.0, result.get().totalDistanceMeters());
+        assertTrue(result.get().legs().isEmpty());
+        assertEquals(100, result.get().accessibilityScore());
+    }
+
+    @Test
+    void disconnectedGoalReturnsEmpty() {
+        var p = places();
+        // Only Station -> Park exists; Library is unreachable.
+        var partial = List.of(
+            new RouteEdge(p.get(0), p.get(1), 300, 1.0, 0, SurfaceType.SMOOTH, false));
+        assertTrue(router.findRoute(p, partial, 1L, 3L, true).isEmpty());
+        assertTrue(router.findRoute(p, partial, 1L, 3L, false).isEmpty());
+    }
+
+    @Test
+    void slopeExactlyAtLimitIsStillPassable() {
+        var p = places();
+        // MAX_WHEELCHAIR_SLOPE_PERCENT is 12; exclusion is strictly above it.
+        var atLimit = List.of(
+            new RouteEdge(p.get(0), p.get(2), 200, 12.0, 0, SurfaceType.SMOOTH, false));
+        assertTrue(router.findRoute(p, atLimit, 1L, 3L, true).isPresent());
+        var justOver = List.of(
+            new RouteEdge(p.get(0), p.get(2), 200, 12.1, 0, SurfaceType.SMOOTH, false));
+        assertTrue(router.findRoute(p, justOver, 1L, 3L, true).isEmpty());
+    }
 }
